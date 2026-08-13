@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Citizen Grievance Routing System - Report and track civic issues efficiently">
+  <title>Smart Citizen Grievance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="navbar-brand">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2.5"/>
+          <path d="M10 16l4 4 8-8" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs>
+        </svg>
+        CitizenVoice
+      </a>
+      <button class="nav-toggle btn-icon" onclick="toggleNav()">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <ul class="navbar-nav" id="navMenu">
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="submit.html" class="nav-link">Submit Complaint</a></li>
+        <li><a href="track.html" class="nav-link">Track Status</a></li>
+        <li><a href="admin.html" class="btn btn-secondary">Official Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">Your Voice Matters</h1>
+      <p class="hero-subtitle">Report civic issues, track resolution progress, and help build a better community. Our smart routing system ensures your complaints reach the right department instantly.</p>
+      <div class="hero-actions">
+        <a href="submit.html" class="btn btn-primary">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Submit a Complaint
+        </a>
+        <a href="track.html" class="btn btn-secondary">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Track Your Complaint
+        </a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Complaints</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statResolved">0</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statRate">0%</div>
+          <div class="stat-label">Resolution Rate</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statAvgTime">0h</div>
+          <div class="stat-label">Avg. Resolution Time</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="page-content">
+    <div class="container">
+      <h2 class="text-center mb-lg">How It Works</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">📝</div>
+          <h4>Submit Your Complaint</h4>
+          <p>Fill out a simple form with issue details. Upload photos or documents as evidence. Get instant confirmation with a tracking ID.</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">🤖</div>
+          <h4>Smart Classification</h4>
+          <p>Our AI-powered system automatically categorizes and routes your complaint to the correct department for faster resolution.</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">📊</div>
+          <h4>Track Progress</h4>
+          <p>Monitor your complaint status in real-time. Receive updates via SMS and email. SLA-based escalation ensures timely action.</p>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <h2 class="text-center mt-xl mb-lg">Issue Categories</h2>
+      <div class="grid-4" id="categoryGrid"></div>
+    </div>
+  </section>
+
+  <!-- Recent Complaints -->
+  <section class="page-content" style="background: var(--bg-secondary);">
+    <div class="container">
+      <h2 class="text-center mb-lg">Recent Complaints</h2>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Category</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="recentTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="padding: 2rem 0; text-align: center; border-top: 1px solid var(--border-subtle);">
+    <div class="container">
+      <p style="color: var(--text-muted);">© 2026 CitizenVoice - Smart Citizen Grievance Routing System</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function toggleNav() {
+      document.getElementById('navMenu').classList.toggle('active');
+    }
+
+    function getStatusBadge(status) {
+      const badges = {
+        NEW: 'badge-new', PENDING_ASSIGNMENT: 'badge-pending', ASSIGNED: 'badge-pending',
+        IN_PROGRESS: 'badge-in-progress', RESOLVED: 'badge-resolved', CLOSED: 'badge-closed', ESCALATED: 'badge-escalated'
+      };
+      return `<span class="badge ${badges[status] || 'badge-new'}">${status.replace(/_/g, ' ')}</span>`;
+    }
+
+    function loadStats() {
+      const stats = getStatistics();
+      document.getElementById('statTotal').textContent = stats.total;
+      document.getElementById('statResolved').textContent = stats.resolved;
+      document.getElementById('statRate').textContent = stats.resolutionRate + '%';
+      document.getElementById('statAvgTime').textContent = stats.avgResolutionTime + 'h';
+    }
+
+    function loadCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = Object.values(CATEGORIES).map(cat => `
+        <div class="card" style="text-align: center; cursor: pointer;" onclick="location.href='submit.html?category=${cat.id}'">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">${cat.icon}</div>
+          <h4 style="font-size: 0.95rem;">${cat.name}</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted);">SLA: ${cat.slaHours}h</p>
+        </div>
+      `).join('');
+    }
+
+    function loadRecentComplaints() {
+      const complaints = getComplaints().slice(-5).reverse();
+      const tbody = document.getElementById('recentTable');
+      if (complaints.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 2rem; color: var(--text-muted);">No complaints yet. Be the first to submit!</td></tr>';
+        return;
+      }
+      tbody.innerHTML = complaints.map(c => `
+        <tr style="cursor: pointer;" onclick="location.href='track.html?id=${c.id}'">
+          <td><code>${c.id}</code></td>
+          <td>${CATEGORIES[c.category]?.icon || '📋'} ${CATEGORIES[c.category]?.name || c.category}</td>
+          <td>${c.subject}</td>
+          <td>${getStatusBadge(c.status)}</td>
+          <td>${formatRelativeTime(c.createdAt)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Initialize
+    initializeDemoData();
+    loadStats();
+    loadCategories();
+    loadRecentComplaints();
+  </script>
+</body>
+</html>

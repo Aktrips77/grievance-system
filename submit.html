@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Submit a complaint - Smart Citizen Grievance System">
+    <title>Submit Complaint - CitizenVoice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2.5" />
+                    <path d="M10 16l4 4 8-8" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
+                            <stop stop-color="#3B82F6" />
+                            <stop offset="1" stop-color="#A855F7" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                CitizenVoice
+            </a>
+            <ul class="navbar-nav" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="submit.html" class="nav-link active">Submit Complaint</a></li>
+                <li><a href="track.html" class="nav-link">Track Status</a></li>
+                <li><a href="admin.html" class="btn btn-secondary">Official Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Submit a Complaint</h1>
+            <p style="color: var(--text-secondary);">Report civic issues and get them resolved efficiently</p>
+        </div>
+    </section>
+
+    <!-- Form Section -->
+    <section class="page-content">
+        <div class="container" style="max-width: 800px;">
+            <form id="complaintForm" class="card">
+                <!-- Step Indicator -->
+                <div class="flex items-center justify-center gap-md mb-lg" id="stepIndicator">
+                    <div class="step active" data-step="1"><span>1</span> Details</div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="2"><span>2</span> Location</div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="3"><span>3</span> Verify</div>
+                </div>
+
+                <!-- Step 1: Complaint Details -->
+                <div class="form-step active" id="step1">
+                    <h3 class="mb-lg">Complaint Details</h3>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-input" id="name" placeholder="Enter your full name" required>
+                            <div class="form-error" id="nameError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-input" id="phone" placeholder="10-digit mobile number"
+                                required>
+                            <div class="form-error" id="phoneError"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address *</label>
+                        <input type="email" class="form-input" id="email" placeholder="your.email@example.com" required>
+                        <div class="form-error" id="emailError"></div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Issue Category *</label>
+                            <select class="form-select" id="category" required>
+                                <option value="">Select category</option>
+                            </select>
+                            <div class="form-error" id="categoryError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Priority Level *</label>
+                            <select class="form-select" id="priority" required>
+                                <option value="MEDIUM">Medium (Standard)</option>
+                                <option value="LOW">Low (Non-urgent)</option>
+                                <option value="HIGH">High (Needs attention)</option>
+                                <option value="URGENT">Urgent (Emergency)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subject / Title *</label>
+                        <input type="text" class="form-input" id="subject" placeholder="Brief title for your complaint"
+                            required>
+                        <div class="form-error" id="subjectError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Detailed Description *</label>
+                        <textarea class="form-textarea" id="description"
+                            placeholder="Describe the issue in detail. Include relevant information like how long the problem has existed, impact on residents, etc."
+                            required></textarea>
+                        <div class="form-error" id="descriptionError"></div>
+                    </div>
+
+                    <div class="flex justify-between mt-lg">
+                        <span></span>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(1)">Next: Location →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Location & Attachments -->
+                <div class="form-step" id="step2">
+                    <h3 class="mb-lg">Location & Evidence</h3>
+
+                    <div class="form-group">
+                        <label class="form-label">Complete Address *</label>
+                        <textarea class="form-textarea" id="address"
+                            placeholder="Street address, landmark, ward/zone, city" style="min-height: 80px;"
+                            required></textarea>
+                        <div class="form-error" id="addressError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Attachments (Optional)</label>
+                        <div class="file-upload" id="fileUpload">
+                            <input type="file" id="attachments" multiple accept="image/*,.pdf,.doc,.docx">
+                            <svg class="file-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            <p class="file-upload-text">Drag & drop files here or click to browse</p>
+                            <p class="file-upload-hint">Supports images, PDF, DOC (Max 10MB each)</p>
+                        </div>
+                        <div id="fileList" class="mt-md"></div>
+                    </div>
+
+                    <div class="flex justify-between mt-lg">
+                        <button type="button" class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next: Verify →</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: OTP Verification -->
+                <div class="form-step" id="step3">
+                    <h3 class="mb-lg">Verify Your Contact</h3>
+
+                    <div class="card" style="background: var(--bg-tertiary); text-align: center;">
+                        <p style="margin-bottom: 1rem;">We'll send an OTP to verify your contact</p>
+                        <p style="font-size: 1.25rem; color: var(--primary-light);" id="verifyPhone"></p>
+                        <button type="button" class="btn btn-secondary mt-md" id="sendOtpBtn" onclick="sendOTP()">Send
+                            OTP</button>
+                    </div>
+
+                    <div id="otpSection" class="hidden mt-lg">
+                        <label class="form-label text-center" style="display: block;">Enter 4-digit OTP</label>
+                        <div class="otp-container mt-md">
+                            <input type="text" class="form-input otp-input" maxlength="1" data-otp="1">
+                            <input type="text" class="form-input otp-input" maxlength="1" data-otp="2">
+                            <input type="text" class="form-input otp-input" maxlength="1" data-otp="3">
+                            <input type="text" class="form-input otp-input" maxlength="1" data-otp="4">
+                        </div>
+                        <p class="text-center mt-md" style="color: var(--text-muted);">
+                            Didn't receive? <button type="button" class="btn btn-ghost" style="padding: 0;"
+                                onclick="sendOTP()">Resend OTP</button>
+                        </p>
+                        <div id="otpError" class="form-error text-center mt-md"></div>
+                    </div>
+
+                    <div class="flex justify-between mt-lg">
+                        <button type="button" class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+                        <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitComplaint()"
+                            disabled>Submit Complaint</button>
+                    </div>
+
+                    <p class="text-center mt-md" style="font-size: 0.85rem; color: var(--text-muted);">
+                        <button type="button" class="btn btn-ghost" style="font-size: 0.85rem;" onclick="skipOTP()">Skip
+                            verification (submit as guest)</button>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-body text-center">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">✅</div>
+                <h2>Complaint Submitted!</h2>
+                <p class="mt-md">Your complaint has been registered successfully.</p>
+                <div class="card mt-lg" style="background: var(--bg-tertiary);">
+                    <p style="color: var(--text-muted);">Your Complaint ID</p>
+                    <p style="font-size: 1.5rem; font-family: var(--font-mono); color: var(--primary-light);"
+                        id="complaintIdDisplay"></p>
+                </div>
+                <p class="mt-md" style="font-size: 0.9rem; color: var(--text-secondary);">
+                    Save this ID to track your complaint status. A confirmation has been logged.
+                </p>
+                <div class="flex gap-md justify-center mt-lg">
+                    <a href="track.html" class="btn btn-primary" id="trackLink">Track Status</a>
+                    <a href="index.html" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let currentStep = 1;
+        let otpVerified = false;
+        let generatedOTP = '';
+        let uploadedFiles = [];
+
+        // Initialize categories
+        function initCategories() {
+            const select = document.getElementById('category');
+            const urlParams = new URLSearchParams(window.location.search);
+            const preselect = urlParams.get('category');
+
+            Object.values(CATEGORIES).forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = `${cat.icon} ${cat.name}`;
+                if (cat.id === preselect) option.selected = true;
+                select.appendChild(option);
+            });
+        }
+
+        // Step navigation
+        function showStep(step) {
+            document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active', 'completed'));
+
+            document.getElementById(`step${step}`).classList.add('active');
+            document.querySelectorAll('.step').forEach((s, i) => {
+                if (i + 1 < step) s.classList.add('completed');
+                if (i + 1 === step) s.classList.add('active');
+            });
+            currentStep = step;
+        }
+
+        function validateStep(step) {
+            let valid = true;
+            const clearError = (id) => document.getElementById(id + 'Error').textContent = '';
+            const setError = (id, msg) => { document.getElementById(id + 'Error').textContent = msg; valid = false; };
+
+            if (step === 1) {
+                ['name', 'phone', 'email', 'category', 'subject', 'description'].forEach(clearError);
+
+                const name = document.getElementById('name').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const category = document.getElementById('category').value;
+                const subject = document.getElementById('subject').value.trim();
+                const description = document.getElementById('description').value.trim();
+
+                if (!name) setError('name', 'Name is required');
+                if (!phone) setError('phone', 'Phone is required');
+                else if (!isValidPhone(phone)) setError('phone', 'Enter valid 10-digit number');
+                if (!email) setError('email', 'Email is required');
+                else if (!isValidEmail(email)) setError('email', 'Enter valid email address');
+                if (!category) setError('category', 'Please select a category');
+                if (!subject) setError('subject', 'Subject is required');
+                if (!description) setError('description', 'Description is required');
+                else if (description.length < 20) setError('description', 'Please provide more details (min 20 chars)');
+            }
+
+            if (step === 2) {
+                clearError('address');
+                const address = document.getElementById('address').value.trim();
+                if (!address) setError('address', 'Address is required');
+                else if (address.length < 10) setError('address', 'Please provide complete address');
+            }
+
+            return valid;
+        }
+
+        function nextStep(current) {
+            if (validateStep(current)) {
+                showStep(current + 1);
+                if (current + 1 === 3) {
+                    document.getElementById('verifyPhone').textContent = document.getElementById('phone').value;
+                }
+            }
+        }
+
+        function prevStep(current) {
+            showStep(current - 1);
+        }
+
+        // OTP handling
+        function sendOTP() {
+            generatedOTP = String(Math.floor(1000 + Math.random() * 9000));
+            document.getElementById('otpSection').classList.remove('hidden');
+            document.getElementById('sendOtpBtn').textContent = 'Resend OTP';
+            showToast(`Demo OTP: ${generatedOTP} (In production, this would be sent via SMS)`, 'info', 6000);
+
+            // Auto-focus first OTP input
+            document.querySelector('.otp-input').focus();
+        }
+
+        // OTP input handling
+        document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+                checkOTP();
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        function checkOTP() {
+            const inputs = document.querySelectorAll('.otp-input');
+            const enteredOTP = Array.from(inputs).map(i => i.value).join('');
+
+            if (enteredOTP.length === 4) {
+                if (enteredOTP === generatedOTP) {
+                    otpVerified = true;
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('otpError').textContent = '';
+                    showToast('Phone verified successfully!', 'success');
+                } else {
+                    document.getElementById('otpError').textContent = 'Invalid OTP. Please try again.';
+                }
+            }
+        }
+
+        function skipOTP() {
+            otpVerified = false;
+            document.getElementById('submitBtn').disabled = false;
+            showToast('Submitting as unverified guest', 'warning');
+        }
+
+        // File upload handling
+        document.getElementById('attachments').addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+            uploadedFiles = files;
+            displayFiles();
+        });
+
+        function displayFiles() {
+            const list = document.getElementById('fileList');
+            if (uploadedFiles.length === 0) {
+                list.innerHTML = '';
+                return;
+            }
+            list.innerHTML = uploadedFiles.map((f, i) => `
+        <div class="flex items-center justify-between" style="padding: 0.5rem; background: var(--bg-tertiary); border-radius: var(--radius-sm); margin-bottom: 0.5rem;">
+          <span style="font-size: 0.9rem;">📎 ${f.name}</span>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="removeFile(${i})" style="width: 28px; height: 28px;">×</button>
+        </div>
+      `).join('');
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            displayFiles();
+        }
+
+        // Submit complaint
+        function submitComplaint() {
+            if (!validateStep(1) || !validateStep(2)) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            const data = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                category: document.getElementById('category').value,
+                priority: document.getElementById('priority').value,
+                subject: document.getElementById('subject').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                address: document.getElementById('address').value.trim(),
+                isVerified: otpVerified,
+                attachments: uploadedFiles.map(f => f.name)
+            };
+
+            const complaint = createComplaint(data);
+
+            document.getElementById('complaintIdDisplay').textContent = complaint.id;
+            document.getElementById('trackLink').href = `track.html?id=${complaint.id}`;
+            document.getElementById('successModal').classList.add('active');
+        }
+
+        // Initialize
+        initCategories();
+    </script>
+    <style>
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .step span {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-tertiary);
+            border-radius: 50%;
+            font-weight: 600;
+        }
+
+        .step.active {
+            color: var(--primary-light);
+        }
+
+        .step.active span {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed span {
+            background: var(--status-resolved);
+            color: white;
+        }
+
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: var(--border-default);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</body>
+
+</html>

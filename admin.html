@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Official Dashboard - Smart Citizen Grievance System">
+    <title>Admin Dashboard - CitizenVoice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen">
+        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+            <div class="card" style="width: 100%; max-width: 420px;">
+                <div class="text-center mb-lg">
+                    <svg viewBox="0 0 32 32" fill="none" style="width: 48px; height: 48px; margin: 0 auto;">
+                        <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2.5" />
+                        <path d="M10 16l4 4 8-8" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#3B82F6" />
+                                <stop offset="1" stop-color="#A855F7" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <h2 class="mt-md">Official Portal Login</h2>
+                    <p style="color: var(--text-muted);">Access the grievance management system</p>
+                </div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-input" id="loginUser" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPass" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                </form>
+                <div class="mt-lg"
+                    style="font-size: 0.8rem; color: var(--text-muted); background: var(--surface); padding: 1rem; border-radius: var(--radius-md);">
+                    <p style="font-weight: 600; margin-bottom: 0.5rem;">Demo Credentials:</p>
+                    <p><strong>Admin:</strong> admin / admin</p>
+                    <p><strong>Public Works:</strong> rajesh / rajesh</p>
+                    <p><strong>Water Board:</strong> priya / priya</p>
+                    <p><strong>Electricity:</strong> vikram / vikram</p>
+                </div>
+                <div class="mt-lg text-center">
+                    <a href="index.html" class="nav-link">← Back to Citizen Portal</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardScreen" style="display: none;">
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <svg viewBox="0 0 32 32" fill="none" style="width: 28px; height: 28px;">
+                        <circle cx="16" cy="16" r="14" stroke="url(#grad2)" stroke-width="2.5" />
+                        <path d="M10 16l4 4 8-8" stroke="url(#grad2)" stroke-width="2.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="grad2" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#3B82F6" />
+                                <stop offset="1" stop-color="#A855F7" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    CitizenVoice
+                </div>
+
+                <!-- User Info -->
+                <div class="user-info-card"
+                    style="background: var(--surface); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                    <div id="userNameDisplay" style="font-weight: 600; font-size: 0.95rem;"></div>
+                    <div id="userRoleBadge" style="margin-top: 0.25rem;"></div>
+                    <div id="userDeptDisplay" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                    </div>
+                </div>
+
+                <ul class="sidebar-nav">
+                    <li><a href="#" class="sidebar-link active" onclick="showSection('overview')">📊 Overview</a></li>
+                    <li><a href="#" class="sidebar-link" onclick="showSection('complaints')">📋 All Complaints</a></li>
+                    <li><a href="#" class="sidebar-link" onclick="showSection('pending')">⏳ Pending</a></li>
+                    <li><a href="#" class="sidebar-link" onclick="showSection('escalated')">🚨 Escalated</a></li>
+                    <li><a href="#" class="sidebar-link" onclick="showSection('resolved')">✅ Resolved</a></li>
+                    <li id="officersNavItem" style="display: none;"><a href="#" class="sidebar-link"
+                            onclick="showSection('officers')">👥 Officers</a></li>
+                </ul>
+                <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--border-subtle);">
+                    <a href="index.html" class="sidebar-link">🏠 Citizen Portal</a>
+                    <a href="#" class="sidebar-link" onclick="logout()">🚪 Logout</a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="flex items-center justify-between mb-lg">
+                    <div class="flex items-center gap-md">
+                        <button class="btn btn-icon btn-secondary mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+                        <h1>Dashboard</h1>
+                    </div>
+                    <div class="flex items-center gap-md">
+                        <button class="btn btn-icon btn-secondary" onclick="runEscalationCheck()"
+                            title="Check Escalations">🔄</button>
+                        <span class="badge badge-new" id="notifBadge">0</span>
+                    </div>
+                </div>
+
+                <!-- Overview Section -->
+                <section id="overviewSection">
+                    <div class="grid-4 mb-lg">
+                        <div class="card stat-card">
+                            <div class="stat-value" id="adminStatTotal">0</div>
+                            <div class="stat-label">Total Complaints</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value" style="color: var(--status-pending);" id="adminStatPending">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value" style="color: var(--status-escalated);" id="adminStatEscalated">0
+                            </div>
+                            <div class="stat-label">Escalated</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value" style="color: var(--status-resolved);" id="adminStatResolved">0
+                            </div>
+                            <div class="stat-label">Resolved</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-lg">
+                        <div class="card"><canvas id="categoryChart"></canvas></div>
+                        <div class="card"><canvas id="statusChart"></canvas></div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="mb-md">SLA Breach Alerts</h3>
+                        <div id="slaAlerts"></div>
+                    </div>
+                </section>
+
+                <!-- Complaints Table Section -->
+                <section id="complaintsSection" style="display: none;">
+                    <div class="card">
+                        <div class="flex items-center justify-between mb-lg">
+                            <h3>All Complaints</h3>
+                            <div class="flex gap-md">
+                                <select class="form-select" id="filterStatus" onchange="loadComplaints()"
+                                    style="width: auto;">
+                                    <option value="">All Status</option>
+                                    <option value="NEW">New</option>
+                                    <option value="ASSIGNED">Assigned</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="ESCALATED">Escalated</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                </select>
+                                <select class="form-select" id="filterCategory" onchange="loadComplaints()"
+                                    style="width: auto;">
+                                    <option value="">All Categories</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Subject</th>
+                                        <th>Category</th>
+                                        <th>Status</th>
+                                        <th>SLA</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="complaintsTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pending Section -->
+                <section id="pendingSection" style="display: none;">
+                    <div class="card">
+                        <h3 class="mb-lg">Pending Complaints</h3>
+                        <div id="pendingList"></div>
+                    </div>
+                </section>
+
+                <!-- Escalated Section -->
+                <section id="escalatedSection" style="display: none;">
+                    <div class="card">
+                        <h3 class="mb-lg">Escalated Complaints</h3>
+                        <div id="escalatedList"></div>
+                    </div>
+                </section>
+
+                <!-- Resolved Section -->
+                <section id="resolvedSection" style="display: none;">
+                    <div class="card">
+                        <h3 class="mb-lg">Resolved Complaints</h3>
+                        <div id="resolvedList"></div>
+                    </div>
+                </section>
+
+                <!-- Officers Section (Admin Only) -->
+                <section id="officersSection" style="display: none;">
+                    <div class="card">
+                        <h3 class="mb-lg">Officers Directory</h3>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Department</th>
+                                        <th>Role</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="officersTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 id="modalTitle">Complaint Details</h3>
+                <button class="btn btn-icon btn-ghost" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        let selectedComplaint = null;
+        let categoryChart = null;
+        let statusChart = null;
+        let currentSession = null;
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
+            const session = authenticateUser(user, pass);
+            if (session) {
+                currentSession = session;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboardScreen').style.display = 'block';
+                initDashboard();
+                updateUserDisplay();
+            } else {
+                showToast('Invalid credentials', 'error');
+            }
+        }
+
+        function logout() {
+            logoutUser();
+            currentSession = null;
+            document.getElementById('dashboardScreen').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+        }
+
+        function updateUserDisplay() {
+            if (!currentSession) return;
+            document.getElementById('userNameDisplay').textContent = currentSession.name;
+
+            const roleColors = { ADMIN: 'badge-escalated', DEPARTMENT: 'badge-in-progress' };
+            const roleLabels = { ADMIN: '👑 Administrator', DEPARTMENT: '🏢 Department Official' };
+            document.getElementById('userRoleBadge').innerHTML = `<span class="badge ${roleColors[currentSession.role] || 'badge-new'}">${roleLabels[currentSession.role] || currentSession.role}</span>`;
+
+            if (currentSession.departmentId) {
+                document.getElementById('userDeptDisplay').textContent = DEPARTMENTS[currentSession.departmentId]?.name || '';
+            } else {
+                document.getElementById('userDeptDisplay').textContent = 'All Departments';
+            }
+
+            // Show officers link for admin only
+            if (currentSession.role === 'ADMIN') {
+                document.getElementById('officersNavItem').style.display = 'block';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('active');
+            if (sidebar.classList.contains('active')) {
+                if (!overlay) {
+                    const newOverlay = document.createElement('div');
+                    newOverlay.id = 'sidebarOverlay';
+                    newOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:199;';
+                    newOverlay.onclick = toggleSidebar;
+                    document.body.appendChild(newOverlay);
+                }
+            } else {
+                if (overlay) overlay.remove();
+            }
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('[id$="Section"]').forEach(s => s.style.display = 'none');
+            document.getElementById(section + 'Section').style.display = 'block';
+
+            if (section === 'overview') loadStats();
+            if (section === 'complaints') loadComplaints();
+            if (section === 'pending') loadPending();
+            if (section === 'escalated') loadEscalated();
+            if (section === 'resolved') loadResolved();
+            if (section === 'officers') loadOfficers();
+        }
+
+        function loadOfficers() {
+            if (currentSession?.role !== 'ADMIN') return;
+            const officers = OFFICERS.filter(o => o.role === 'DEPARTMENT');
+            document.getElementById('officersTable').innerHTML = officers.map(o => `
+                <tr>
+                    <td><code>${o.id}</code></td>
+                    <td>${o.name}</td>
+                    <td>${DEPARTMENTS[o.departmentId]?.name || '-'}</td>
+                    <td><span class="badge badge-in-progress">${o.role}</span></td>
+                    <td>${o.email}</td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusBadge(status) {
+            const badges = { NEW: 'badge-new', ASSIGNED: 'badge-pending', IN_PROGRESS: 'badge-in-progress', RESOLVED: 'badge-resolved', CLOSED: 'badge-closed', ESCALATED: 'badge-escalated' };
+            return `<span class="badge ${badges[status] || 'badge-new'}">${status.replace(/_/g, ' ')}</span>`;
+        }
+
+        function getSLABadge(deadline, status) {
+            if (status === 'RESOLVED' || status === 'CLOSED') return '<span class="sla-timer" style="background: hsla(145, 70%, 45%, 0.15);">✓ Done</span>';
+            const sla = calculateSLARemaining(deadline);
+            const cls = sla.expired ? 'danger' : sla.isDanger ? 'danger' : sla.isWarning ? 'warning' : '';
+            return `<span class="sla-timer ${cls}">${sla.text}</span>`;
+        }
+
+        function initDashboard() {
+            initializeDemoData();
+            loadStats();
+            initFilters();
+            initCharts();
+            loadSLAAlerts();
+        }
+
+        function loadStats() {
+            const stats = getStatistics();
+            document.getElementById('adminStatTotal').textContent = stats.total;
+            document.getElementById('adminStatPending').textContent = stats.pending;
+            document.getElementById('adminStatEscalated').textContent = stats.escalated;
+            document.getElementById('adminStatResolved').textContent = stats.resolved;
+            document.getElementById('notifBadge').textContent = getUnreadNotificationCount();
+        }
+
+        function initFilters() {
+            const catFilter = document.getElementById('filterCategory');
+            Object.values(CATEGORIES).forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.name;
+                catFilter.appendChild(opt);
+            });
+        }
+
+        function initCharts() {
+            const complaints = getComplaintsForRole(currentSession);
+
+            // Category Chart
+            const catData = Object.keys(CATEGORIES).map(k => complaints.filter(c => c.category === k).length);
+            const catLabels = Object.values(CATEGORIES).map(c => c.name);
+            categoryChart = new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: { labels: catLabels, datasets: [{ data: catData, backgroundColor: ['#3B82F6', '#06B6D4', '#8B5CF6', '#F59E0B', '#EF4444', '#10B981', '#6366F1', '#EC4899', '#64748B'] }] },
+                options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#94A3B8' } }, title: { display: true, text: 'By Category', color: '#F1F5F9' } } }
+            });
+
+            // Status Chart
+            const statusData = ['NEW', 'ASSIGNED', 'IN_PROGRESS', 'ESCALATED', 'RESOLVED', 'CLOSED'].map(s => complaints.filter(c => c.status === s).length);
+            statusChart = new Chart(document.getElementById('statusChart'), {
+                type: 'bar',
+                data: { labels: ['New', 'Assigned', 'In Progress', 'Escalated', 'Resolved', 'Closed'], datasets: [{ label: 'Complaints', data: statusData, backgroundColor: ['#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444', '#10B981', '#64748B'] }] },
+                options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: 'By Status', color: '#F1F5F9' } }, scales: { x: { ticks: { color: '#94A3B8' } }, y: { ticks: { color: '#94A3B8' } } } }
+            });
+        }
+
+        function loadSLAAlerts() {
+            const complaints = getComplaintsForRole(currentSession).filter(c => !['RESOLVED', 'CLOSED'].includes(c.status));
+            const alerts = complaints.filter(c => {
+                const sla = calculateSLARemaining(c.slaDeadline);
+                return sla.expired || sla.isDanger;
+            });
+
+            const container = document.getElementById('slaAlerts');
+            if (alerts.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No SLA breaches or critical alerts.</p>';
+                return;
+            }
+            container.innerHTML = alerts.map(c => `
+        <div class="flex items-center justify-between" style="padding: 1rem; background: hsla(0, 80%, 55%, 0.1); border-radius: var(--radius-md); margin-bottom: 0.5rem;">
+          <div>
+            <strong>${c.id}</strong> - ${c.subject}
+            <br><small style="color: var(--text-muted);">${CATEGORIES[c.category]?.name || c.category}</small>
+          </div>
+          <div class="flex gap-md items-center">
+            ${getSLABadge(c.slaDeadline, c.status)}
+            <button class="btn btn-secondary" onclick="openDetail('${c.id}')">View</button>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function loadComplaints() {
+            const status = document.getElementById('filterStatus').value;
+            const category = document.getElementById('filterCategory').value;
+            let complaints = getComplaintsForRole(currentSession);
+            if (status) complaints = complaints.filter(c => c.status === status);
+            if (category) complaints = complaints.filter(c => c.category === category);
+
+            document.getElementById('complaintsTable').innerHTML = complaints.map(c => `
+        <tr>
+          <td><code>${c.id}</code></td>
+          <td>${c.subject}</td>
+          <td>${CATEGORIES[c.category]?.icon || '📋'} ${CATEGORIES[c.category]?.name || c.category}</td>
+          <td>${getStatusBadge(c.status)}</td>
+          <td>${getSLABadge(c.slaDeadline, c.status)}</td>
+          <td><button class="btn btn-secondary" onclick="openDetail('${c.id}')">Manage</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="text-center" style="padding: 2rem;">No complaints found</td></tr>';
+        }
+
+        function loadPending() {
+            const complaints = getComplaintsForRole(currentSession).filter(c => ['NEW', 'ASSIGNED', 'IN_PROGRESS'].includes(c.status));
+            renderComplaintList('pendingList', complaints);
+        }
+
+        function loadEscalated() {
+            const complaints = getComplaintsForRole(currentSession).filter(c => c.status === 'ESCALATED');
+            renderComplaintList('escalatedList', complaints);
+        }
+
+        function loadResolved() {
+            const complaints = getComplaintsForRole(currentSession).filter(c => ['RESOLVED', 'CLOSED'].includes(c.status));
+            renderComplaintList('resolvedList', complaints);
+        }
+
+        function renderComplaintList(containerId, complaints) {
+            const container = document.getElementById(containerId);
+            if (complaints.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted);">No complaints in this category.</p>';
+                return;
+            }
+            container.innerHTML = complaints.map(c => `
+        <div class="complaint-card" style="cursor: pointer;" onclick="openDetail('${c.id}')">
+          <div class="complaint-header">
+            <div>
+              <p class="complaint-id">${c.id}</p>
+              <h4>${c.subject}</h4>
+            </div>
+            ${getStatusBadge(c.status)}
+          </div>
+          <div class="complaint-meta">
+            <span>${CATEGORIES[c.category]?.icon || '📋'} ${CATEGORIES[c.category]?.name || c.category}</span>
+            <span>📅 ${formatRelativeTime(c.createdAt)}</span>
+            ${getSLABadge(c.slaDeadline, c.status)}
+          </div>
+        </div>
+      `).join('');
+        }
+
+        function getOfficerDropdownOptions(deptId) {
+            const officers = deptId ? getOfficersByDepartment(deptId) : OFFICERS.filter(o => o.role === 'DEPARTMENT');
+            return officers.map(o => `<option value="${o.id}">${o.name} (${DEPARTMENTS[o.departmentId]?.name || 'N/A'})</option>`).join('');
+        }
+
+        function openDetail(id) {
+            selectedComplaint = getComplaintById(id);
+            if (!selectedComplaint) return;
+
+            const c = selectedComplaint;
+            const isAdmin = currentSession?.role === 'ADMIN';
+            const officerOptions = isAdmin ? getOfficerDropdownOptions(null) : getOfficerDropdownOptions(c.departmentId);
+            const assignedOfficerName = c.assignedOfficerId ? (getOfficerById(c.assignedOfficerId)?.name || c.assignedOfficer) : (c.assignedOfficer || '<em>Not assigned</em>');
+
+            document.getElementById('modalTitle').textContent = c.id;
+            document.getElementById('modalBody').innerHTML = `
+        <h4>${c.subject}</h4>
+        <div class="flex gap-md items-center mt-md mb-lg">
+          ${getStatusBadge(c.status)}
+          ${getSLABadge(c.slaDeadline, c.status)}
+        </div>
+        <div class="grid-2">
+          <div>
+            <p class="form-label">Category</p>
+            <p>${CATEGORIES[c.category]?.icon || '📋'} ${CATEGORIES[c.category]?.name || c.category}</p>
+          </div>
+          <div>
+            <p class="form-label">Priority</p>
+            <p>${c.priority}</p>
+          </div>
+          <div>
+            <p class="form-label">Submitted</p>
+            <p>${formatDate(c.createdAt)}</p>
+          </div>
+          <div>
+            <p class="form-label">Department</p>
+            <p>${DEPARTMENTS[c.departmentId]?.name || c.departmentId}</p>
+          </div>
+        </div>
+        <div class="mt-lg">
+          <p class="form-label">Currently Assigned To</p>
+          <p>${assignedOfficerName}</p>
+        </div>
+        <div class="mt-lg">
+          <p class="form-label">Description</p>
+          <p>${c.description}</p>
+        </div>
+        <div class="mt-lg">
+          <p class="form-label">Address</p>
+          <p>${c.address}</p>
+        </div>
+        <div class="mt-lg">
+          <p class="form-label">Contact</p>
+          <p>${c.name} | ${c.phone} | ${c.email}</p>
+        </div>
+        ${c.status !== 'RESOLVED' && c.status !== 'CLOSED' ? `
+        <div class="mt-lg" style="border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
+          <p class="form-label" style="font-weight: 600;">Update Complaint</p>
+          <div class="grid-2 mt-md">
+            <div class="form-group">
+              <label class="form-label">Assign To Officer</label>
+              <select class="form-select" id="assignOfficer">
+                <option value="">-- Select Officer --</option>
+                ${officerOptions}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Update Status</label>
+              <select class="form-select" id="newStatus">
+                <option value="">-- No Change --</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="RESOLVED">Resolve</option>
+                <option value="ESCALATED">Escalate</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Add Note</label>
+            <input type="text" class="form-input" id="statusNote" placeholder="Add note or resolution details...">
+          </div>
+        </div>
+        ` : ''}
+      `;
+
+            document.getElementById('modalFooter').innerHTML = c.status !== 'RESOLVED' && c.status !== 'CLOSED' ? `
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="updateStatus()">Update Complaint</button>
+      ` : '<button class="btn btn-secondary" onclick="closeModal()">Close</button>';
+
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+            selectedComplaint = null;
+        }
+
+        function updateStatus() {
+            if (!selectedComplaint) return;
+
+            const assignOfficerEl = document.getElementById('assignOfficer');
+            const newStatusEl = document.getElementById('newStatus');
+            const assignOfficerId = assignOfficerEl ? assignOfficerEl.value : '';
+            const newStatus = newStatusEl ? newStatusEl.value : '';
+            const note = document.getElementById('statusNote').value;
+
+            let updated = false;
+
+            // Handle officer assignment
+            if (assignOfficerId) {
+                const officer = getOfficerById(assignOfficerId);
+                if (officer) {
+                    assignComplaint(selectedComplaint.id, officer.name, note || `Assigned to ${officer.name}`);
+                    // Also store officer ID for reference
+                    const complaints = getComplaints();
+                    const c = complaints.find(x => x.id === selectedComplaint.id);
+                    if (c) {
+                        c.assignedOfficerId = assignOfficerId;
+                        saveComplaints(complaints);
+                    }
+                    updated = true;
+                }
+            }
+
+            // Handle status change
+            if (newStatus) {
+                if (newStatus === 'RESOLVED') {
+                    resolveComplaint(selectedComplaint.id, note || 'Issue resolved');
+                } else if (newStatus === 'ESCALATED') {
+                    escalateComplaint(selectedComplaint.id, note || 'Escalated by official');
+                } else {
+                    updateComplaintStatus(selectedComplaint.id, newStatus, note || `Status changed to ${newStatus}`);
+                }
+                updated = true;
+            }
+
+            if (updated) {
+                showToast('Complaint updated successfully', 'success');
+            } else {
+                showToast('No changes made', 'info');
+            }
+
+            closeModal();
+            loadStats();
+            loadComplaints();
+            loadSLAAlerts();
+        }
+
+        function runEscalationCheck() {
+            const complaints = getComplaints().filter(c => !['RESOLVED', 'CLOSED', 'ESCALATED'].includes(c.status));
+            let escalated = 0;
+            complaints.forEach(c => {
+                const sla = calculateSLARemaining(c.slaDeadline);
+                if (sla.expired) {
+                    escalateComplaint(c.id, 'Auto-escalated due to SLA breach');
+                    escalated++;
+                }
+            });
+            showToast(`Escalation check complete. ${escalated} complaints escalated.`, escalated > 0 ? 'warning' : 'success');
+            loadStats();
+            loadSLAAlerts();
+        }
+    </script>
+</body>
+
+</html>

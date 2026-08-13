@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your complaint status - Smart Citizen Grievance System">
+    <title>Track Complaint - CitizenVoice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-inner">
+            <a href="index.html" class="navbar-brand">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2.5" />
+                    <path d="M10 16l4 4 8-8" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="grad" x1="0" y1="0" x2="32" y2="32">
+                            <stop stop-color="#3B82F6" />
+                            <stop offset="1" stop-color="#A855F7" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                CitizenVoice
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="submit.html" class="nav-link">Submit Complaint</a></li>
+                <li><a href="track.html" class="nav-link active">Track Status</a></li>
+                <li><a href="admin.html" class="btn btn-secondary">Official Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Track Your Complaint</h1>
+            <p style="color: var(--text-secondary);">Enter your complaint ID to view status and updates</p>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="page-content">
+        <div class="container" style="max-width: 600px;">
+            <div class="card">
+                <div class="flex gap-md">
+                    <input type="text" class="form-input" id="searchId"
+                        placeholder="Enter Complaint ID (e.g., GRV-20260131-XXXXX)" style="flex: 1;">
+                    <button class="btn btn-primary" onclick="searchComplaint()">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.35-4.35" />
+                        </svg>
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complaint Details -->
+    <section class="page-content" id="complaintDetails" style="display: none;">
+        <div class="container" style="max-width: 900px;">
+            <!-- Status Card -->
+            <div class="card mb-lg" id="statusCard">
+                <div class="complaint-header">
+                    <div>
+                        <p class="complaint-id" id="displayId"></p>
+                        <h2 id="displaySubject" style="margin-top: 0.25rem;"></h2>
+                    </div>
+                    <div id="displayBadge"></div>
+                </div>
+                <div class="complaint-meta mt-md">
+                    <span id="displayCategory"></span>
+                    <span id="displayPriority"></span>
+                    <span id="displayDate"></span>
+                </div>
+                <div class="mt-lg" id="slaDisplay"></div>
+            </div>
+
+            <div class="grid-2">
+                <!-- Timeline -->
+                <div class="card">
+                    <h3 class="mb-lg">Status Timeline</h3>
+                    <div class="timeline" id="timeline"></div>
+                </div>
+
+                <!-- Details -->
+                <div class="card">
+                    <h3 class="mb-lg">Complaint Details</h3>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <p id="displayDesc"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <p id="displayAddress"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assigned To</label>
+                        <p id="displayOfficer"></p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <p id="displayDept"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions for Resolved Complaints -->
+            <div class="card mt-lg" id="resolutionActions" style="display: none;">
+                <h3 class="mb-md">Resolution Feedback</h3>
+                <p style="color: var(--text-secondary);" id="resolutionNote"></p>
+                <div class="mt-lg">
+                    <p class="mb-md">Are you satisfied with the resolution?</p>
+                    <div class="flex gap-md">
+                        <button class="btn btn-primary" onclick="confirmSatisfaction(true)">✓ Yes, Close
+                            Complaint</button>
+                        <button class="btn btn-secondary" onclick="confirmSatisfaction(false)">✕ No, Reopen</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Not Found -->
+    <section class="page-content" id="notFound" style="display: none;">
+        <div class="container" style="max-width: 600px;">
+            <div class="card empty-state">
+                <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M16 16s-1.5-2-4-2-4 2-4 2" />
+                    <line x1="9" y1="9" x2="9.01" y2="9" />
+                    <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+                <h3 class="empty-state-title">Complaint Not Found</h3>
+                <p class="empty-state-desc">We couldn't find a complaint with that ID. Please check the ID and try
+                    again.</p>
+                <a href="submit.html" class="btn btn-primary">Submit New Complaint</a>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/app.js"></script>
+    <script>
+        let currentComplaint = null;
+
+        function getStatusBadge(status) {
+            const badges = {
+                NEW: 'badge-new', PENDING_ASSIGNMENT: 'badge-pending', ASSIGNED: 'badge-pending',
+                IN_PROGRESS: 'badge-in-progress', RESOLVED: 'badge-resolved', CLOSED: 'badge-closed', ESCALATED: 'badge-escalated'
+            };
+            return `<span class="badge ${badges[status] || 'badge-new'}">${status.replace(/_/g, ' ')}</span>`;
+        }
+
+        function searchComplaint() {
+            const id = document.getElementById('searchId').value.trim().toUpperCase();
+            if (!id) {
+                showToast('Please enter a complaint ID', 'warning');
+                return;
+            }
+
+            const complaint = getComplaintById(id);
+            if (!complaint) {
+                document.getElementById('complaintDetails').style.display = 'none';
+                document.getElementById('notFound').style.display = 'block';
+                return;
+            }
+
+            currentComplaint = complaint;
+            displayComplaint(complaint);
+        }
+
+        function displayComplaint(c) {
+            document.getElementById('notFound').style.display = 'none';
+            document.getElementById('complaintDetails').style.display = 'block';
+
+            // Header
+            document.getElementById('displayId').textContent = c.id;
+            document.getElementById('displaySubject').textContent = c.subject;
+            document.getElementById('displayBadge').innerHTML = getStatusBadge(c.status);
+
+            // Meta
+            const cat = CATEGORIES[c.category] || { icon: '📋', name: c.category };
+            document.getElementById('displayCategory').innerHTML = `${cat.icon} ${cat.name}`;
+            document.getElementById('displayPriority').innerHTML = `⚡ ${c.priority}`;
+            document.getElementById('displayDate').textContent = `📅 ${formatDate(c.createdAt)}`;
+
+            // SLA
+            const sla = calculateSLARemaining(c.slaDeadline);
+            if (c.status === 'RESOLVED' || c.status === 'CLOSED') {
+                document.getElementById('slaDisplay').innerHTML = `<span class="sla-timer" style="background: hsla(145, 70%, 45%, 0.15); color: var(--status-resolved);">✓ Completed</span>`;
+            } else {
+                const slaClass = sla.expired ? 'danger' : sla.isDanger ? 'danger' : sla.isWarning ? 'warning' : '';
+                document.getElementById('slaDisplay').innerHTML = `<span class="sla-timer ${slaClass}">⏱️ ${sla.text}</span>`;
+            }
+
+            // Details
+            document.getElementById('displayDesc').textContent = c.description;
+            document.getElementById('displayAddress').textContent = c.address;
+            document.getElementById('displayOfficer').textContent = c.assignedOfficer || 'Pending assignment';
+            document.getElementById('displayDept').textContent = c.department?.name || 'N/A';
+
+            // Timeline
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = c.history.slice().reverse().map((h, i) => {
+                const isFirst = i === 0;
+                const statusClass = isFirst ? 'current' : 'completed';
+                return `
+          <div class="timeline-item ${statusClass}">
+            <p class="timeline-time">${formatDate(h.timestamp)}</p>
+            <p class="timeline-title">${h.status.replace(/_/g, ' ')}</p>
+            <p class="timeline-desc">${h.note}</p>
+          </div>
+        `;
+            }).join('');
+
+            // Resolution actions
+            if (c.status === 'RESOLVED') {
+                document.getElementById('resolutionActions').style.display = 'block';
+                document.getElementById('resolutionNote').textContent = c.resolutionNote || 'Issue has been addressed.';
+            } else {
+                document.getElementById('resolutionActions').style.display = 'none';
+            }
+
+            // Update URL
+            window.history.replaceState({}, '', `?id=${c.id}`);
+        }
+
+        function confirmSatisfaction(satisfied) {
+            if (!currentComplaint) return;
+
+            if (satisfied) {
+                closeComplaint(currentComplaint.id, 'Citizen confirmed satisfaction');
+                showToast('Thank you! Your complaint has been closed.', 'success');
+                searchComplaint();
+            } else {
+                escalateComplaint(currentComplaint.id, 'Citizen not satisfied with resolution');
+                showToast('Complaint reopened and escalated for further review.', 'warning');
+                searchComplaint();
+            }
+        }
+
+        // Check URL for complaint ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlId = urlParams.get('id');
+        if (urlId) {
+            document.getElementById('searchId').value = urlId;
+            searchComplaint();
+        }
+
+        // Initialize demo data
+        initializeDemoData();
+    </script>
+</body>
+
+</html>
